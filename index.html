@@ -386,6 +386,19 @@ function checkConfig(){
 function autoStartFromUrl(){
   const params = new URLSearchParams(window.location.search);
   const role = params.get('role');
+  if(!role){
+    try{
+      const saved = JSON.parse(localStorage.getItem('cb_room') || 'null');
+      if(saved){
+        selectRole('classroom');
+        document.getElementById('cGrade').value = saved.g;
+        updateClassroomRoomOptions();
+        document.getElementById('cRoom').value = saved.r;
+        startClassroom();
+        return;
+      }
+    }catch(e){}
+  }
   if(role === 'classroom'){
     selectRole('classroom');
     const g = params.get('grade');
@@ -455,6 +468,7 @@ function selectRole(role){
   }
 }
 function goToRoleScreen(){
+  try{ localStorage.removeItem('cb_room'); }catch(e){}
   clearInterval(officePollTimer);
   clearInterval(classroomPollTimer);
   clearInterval(clockTimer);
@@ -716,6 +730,7 @@ function startClassroom(){
   const room = parseInt(document.getElementById('cRoom').value);
   myRoom = `${grade}-${room}`;
   myGradeLabel = `${grade}학년 ${room}반`;
+  try{ localStorage.setItem('cb_room', JSON.stringify({g:grade, r:room})); }catch(e){} // 이 기기의 교실을 기억 (앱으로 설치했을 때 바로 시작)
 
   document.getElementById('classroomSetup').style.display = 'none';
   document.getElementById('classroomBoard').style.display = 'flex';
